@@ -17,8 +17,8 @@ export const publicContent = {
   eventContext: 'Weekend Tech du CIUGB',
   heroDescription:
     'Le Pitch Battle donne aux équipes l’occasion de présenter leur projet, de partager une solution numérique concrète et de défendre leur idée devant le comité.',
-  eventDate: '29 novembre 2026',
-  registrationDeadline: '22 novembre 2026',
+  eventDate: '19 decembre 2026',
+  registrationDeadline: '6 decembre 2026',
   venue: 'Incubateur',
   eligibility: 'Équipe de 1 à 5 membres · projet original',
   committeeContact: 'À annoncer',
@@ -47,7 +47,7 @@ export const publicContent = {
       number: '1',
       title: 'Déposer une candidature',
       description: 'Présentez votre équipe et votre projet à travers le formulaire officiel.',
-      note: 'Dépôt jusqu’au 25 novembre 2026',
+      note: 'Dépôt jusqu’au 6 decembre 2026',
     },
     {
       number: '2',
@@ -59,7 +59,7 @@ export const publicContent = {
       number: '3',
       title: 'Monter sur scène',
       description: 'Les finalistes retenus présentent leur projet le jour du Pitch Battle.',
-      note: '29 novembre 2026 · Incubateur',
+      note: '19 decembre 2026 · Incubateur',
     },
   ],
   faqs: [
@@ -75,7 +75,7 @@ export const publicContent = {
     },
     {
       question: 'Quand et où aura lieu le Pitch Battle ?',
-      answer: 'Le Pitch Battle aura lieu le 29 novembre 2026 à l’Incubateur. Les candidatures sont attendues au plus tard le 25 novembre 2026.',
+      answer: 'Le Pitch Battle aura lieu le 19 decembre 2026 à l’Incubateur. Les candidatures sont attendues au plus tard le 6 decembre 2026.',
     },
     {
       question: 'Où consulter les équipes finalistes ?',
