@@ -72,9 +72,19 @@ export class AdminPage {
   }
   protected exportParticipants(): void {
     const cell = (value: string) => { const safe = /^[\s]*[=+@\-\t\r]/.test(value) ? `'${value}` : value; return `"${safe.replace(/"/g, '""')}"`; };
-    const rows = [['Référence', 'Nom', 'UFR', 'E-mail', 'Téléphone', 'Genre', 'Équipe', 'Statut'], ...this.participants().map((p) => [p.reference, p.full_name, p.ufr ?? '', p.email ?? '', p.phone ?? '', this.genderLabel(p.gender), p.team_name ?? '', this.statusLabel(p.status)])];
+    const rows = [['Nom', 'UFR', 'E-mail', 'Téléphone', 'Genre', 'Équipe', 'Statut'], ...this.participants().map((p) => [p.full_name, p.ufr ?? '', p.email ?? '', p.phone ?? '', this.genderLabel(p.gender), p.team_name ?? '', this.statusLabel(p.status)])];
     const blob = new Blob(['\uFEFF' + rows.map((row) => row.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'participants-pitch-battle.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  protected async deleteParticipant(): Promise<void> {
+    const participant = this.selectedParticipant();
+    if (!participant || !this.session() || !window.confirm(`Supprimer définitivement ${participant.full_name} de la liste des participants ?`)) return;
+    this.busy.set(true); this.message.set('');
+    try {
+      const response = await fetch(`${this.config.supabaseUrl.replace(/\/$/, '')}/functions/v1/admin`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', apikey: this.config.supabaseAnonKey, Authorization: `Bearer ${this.session()!.access_token}` }, body: JSON.stringify({ action: 'delete-participant', participantId: participant.id }) });
+      const result = await response.json() as { error?: string }; if (!response.ok) throw new Error(result.error ?? 'Suppression impossible.');
+      this.participants.update((items) => items.filter((item) => item.id !== participant.id)); this.selectedParticipant.set(null); this.groupPreview.set([]); await this.loadDashboard(); this.message.set(`${participant.full_name} a été supprimé de la liste des participants.`);
+    } catch (cause) { this.message.set(cause instanceof Error ? cause.message : 'Suppression impossible.'); } finally { this.busy.set(false); }
   }
   protected async updateParticipant(status: Status): Promise<void> {
     const participant = this.selectedParticipant(); if (!participant || !this.session()) return;

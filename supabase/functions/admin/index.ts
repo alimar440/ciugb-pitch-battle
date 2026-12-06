@@ -32,6 +32,12 @@ Deno.serve(async (request) => {
   }
   if (request.method === 'PATCH') {
     const body = await request.json() as { action?: string; registrationOpen?: boolean; finalistsPublished?: boolean; participantId?: string; status?: string; teamName?: string; assignments?: unknown };
+    if (body.action === 'delete-participant') {
+      if (!body.participantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.participantId)) return reply(request, { error: 'Participant invalide.' }, 422);
+      const { data, error } = await service.from('participants').delete().eq('id', body.participantId).select('id').maybeSingle();
+      if (error || !data) return reply(request, { error: 'Suppression impossible ou participant introuvable.' }, 400);
+      return reply(request, { ok: true });
+    }
     if (body.action === 'assign-groups') {
       if (!Array.isArray(body.assignments) || body.assignments.length < 1 || body.assignments.length > 10000) return reply(request, { error: 'Répartition invalide.' }, 422);
       const { data, error } = await service.rpc('assign_participant_groups', { p_assignments: body.assignments });
