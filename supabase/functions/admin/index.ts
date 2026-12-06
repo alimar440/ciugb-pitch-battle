@@ -16,6 +16,10 @@ Deno.serve(async (request) => {
   if (profile?.role !== 'admin') return reply(request, { error: 'Accès administrateur requis.' }, 403);
   if (request.method === 'GET') {
     const resource = new URL(request.url).searchParams.get('resource');
+    if (resource === 'legacy') {
+      const { data, error } = await service.from('applications').select('id,reference,team_name,project_title,summary,problem,solution,status,team_members(full_name,ufr,email,phone,is_leader)').order('created_at', { ascending: false });
+      return error ? reply(request, { error: 'Lecture des anciennes candidatures impossible.' }, 400) : reply(request, { data });
+    }
     if (resource === 'dashboard') {
       const [{ data: settings, error: settingsError }, { data: participants, error: participantsError }] = await Promise.all([service.from('contest_settings').select('registration_open,finalists_published').limit(1).maybeSingle(), service.from('participants').select('status')]);
       if (settingsError || participantsError) return reply(request, { error: 'Lecture du tableau de bord impossible.' }, 400);

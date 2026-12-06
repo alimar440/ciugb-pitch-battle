@@ -6,6 +6,7 @@ import { getRuntimeConfig } from '../../../core/runtime-config';
 
 type Status = 'registered' | 'contacted' | 'assigned' | 'withdrawn';
 interface Participant { id: string; reference: string; full_name: string; ufr: string; email: string; phone: string; gender: string; team_name: string | null; status: Status; created_at: string; }
+interface LegacyApplication { id: string; reference: string; team_name: string; project_title: string; summary: string; problem: string; solution: string; status: string; team_members: { full_name: string; ufr: string | null; email: string | null; phone: string | null; is_leader: boolean }[]; }
 interface Dashboard { registrationOpen: boolean; finalistsPublished: boolean; counts: { total: number; submitted: number; underReview: number; shortlisted: number; selected: number }; }
 
 @Component({ selector: 'app-admin-page', imports: [FormsModule, RouterLink], styleUrl: './admin-page.css', templateUrl: './admin-page.html' })
@@ -13,6 +14,7 @@ export class AdminPage {
   private readonly config = getRuntimeConfig();
   private readonly client = this.config.supabaseUrl && this.config.supabaseAnonKey ? createClient(this.config.supabaseUrl, this.config.supabaseAnonKey) : null;
   protected readonly configured = Boolean(this.client); protected readonly session = signal<Session | null>(null); protected readonly participants = signal<Participant[]>([]);
+  protected readonly legacyApplications = signal<LegacyApplication[]>([]); protected readonly selectedLegacy = signal<LegacyApplication | null>(null); protected readonly legacyError = signal('');
   protected readonly busy = signal(false); protected readonly message = signal(''); protected readonly email = signal(''); protected readonly password = signal(''); protected readonly passwordVisible = signal(false);
   protected readonly dashboard = signal<Dashboard>({ registrationOpen: false, finalistsPublished: false, counts: { total: 0, submitted: 0, underReview: 0, shortlisted: 0, selected: 0 } });
   protected readonly selectedParticipant = signal<Participant | null>(null); protected readonly teamName = signal(''); protected readonly isSignedIn = computed(() => Boolean(this.session()));
@@ -23,7 +25,7 @@ export class AdminPage {
     if (error || !data.session) { this.message.set(error?.message === 'Invalid login credentials' ? 'E-mail ou mot de passe incorrect.' : error?.message ?? 'Connexion impossible.'); return; }
     this.session.set(data.session); this.password.set(''); await this.load();
   }
-  protected async signOut(): Promise<void> { await this.client?.auth.signOut(); this.session.set(null); this.participants.set([]); }
+  protected async signOut(): Promise<void> { await this.client?.auth.signOut(); this.session.set(null); this.participants.set([]); this.legacyApplications.set([]); this.selectedLegacy.set(null); }
   protected openParticipant(participant: Participant): void { this.selectedParticipant.set(participant); this.teamName.set(participant.team_name ?? ''); }
   protected closeParticipant(): void { this.selectedParticipant.set(null); this.teamName.set(''); }
   protected statusLabel(status: Status): string { return { registered: 'Inscrit', contacted: 'Convoqué', assigned: 'Équipe formée', withdrawn: 'Retiré' }[status]; }
@@ -44,7 +46,12 @@ export class AdminPage {
     catch { this.message.set('Mise à jour impossible.'); } finally { this.busy.set(false); }
   }
   private async restoreSession(): Promise<void> { const { data } = await this.client!.auth.getSession(); this.session.set(data.session); if (data.session) await this.load(); }
-  private async load(): Promise<void> { await Promise.all([this.loadParticipants(), this.loadDashboard()]); }
+  private async load(): Promise<void> { await Promise.all([this.loadParticipants(), this.loadDashboard(), this.loadLegacy()]); }
+  private async loadLegacy(): Promise<void> {
+    if (!this.session()) return;
+    try { const response = await fetch(`${this.config.supabaseUrl.replace(/\/$/, '')}/functions/v1/admin?resource=legacy`, { headers: { apikey: this.config.supabaseAnonKey, Authorization: `Bearer ${this.session()!.access_token}` } }); const result = await response.json() as { data?: LegacyApplication[]; error?: string }; if (!response.ok) throw new Error(result.error); this.legacyApplications.set(result.data ?? []); this.legacyError.set(''); }
+    catch { this.legacyError.set('Impossible de charger les anciennes candidatures.'); }
+  }
   private async loadParticipants(): Promise<void> {
     if (!this.session()) return; this.busy.set(true); this.message.set('');
     try { const response = await fetch(`${this.config.supabaseUrl.replace(/\/$/, '')}/functions/v1/admin`, { headers: { apikey: this.config.supabaseAnonKey, Authorization: `Bearer ${this.session()!.access_token}` } }); const result = await response.json() as { data?: Participant[]; error?: string }; if (!response.ok) throw new Error(result.error); this.participants.set(result.data ?? []); }
