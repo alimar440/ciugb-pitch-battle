@@ -12,8 +12,8 @@
 .application-card { padding: 2rem 0 0; }
 .application-card h2 { margin: 0 0 1.5rem; font: 500 1.7rem/1.2 var(--font-sans); }
 .application-card label:not(.consent):not(.honeypot) { display: grid; gap: .55rem; margin: 1.25rem 0; font-size: .9rem; font-weight: 600; }
-.application-card input:not([type=checkbox]), .application-card textarea { width: 100%; padding: .85rem 1rem; border: 1px solid #a7a39a; background: var(--surface); color: var(--ink); font: 400 1rem/1.5 var(--font-sans); }
-.application-card input:focus-visible, .application-card textarea:focus-visible, .application-card button:focus-visible { outline: 2px solid var(--red-primary); outline-offset: 3px; }
+.application-card input:not([type=checkbox]), .application-card textarea, .application-card select { width: 100%; padding: .85rem 1rem; border: 1px solid #a7a39a; background: var(--surface); color: var(--ink); font: 400 1rem/1.5 var(--font-sans); }
+.application-card input:focus-visible, .application-card textarea:focus-visible, .application-card select:focus-visible, .application-card button:focus-visible { outline: 2px solid var(--red-primary); outline-offset: 3px; }
 .application-card textarea { resize: vertical; }
 .member-list { display: grid; gap: 1.25rem; margin: 2rem 0 1.25rem; }
 .member-card { min-width: 0; padding: 1rem 1.25rem .5rem; border: 1px solid var(--line); border-radius: 6px;}

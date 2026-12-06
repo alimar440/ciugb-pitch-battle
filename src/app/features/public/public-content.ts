@@ -16,11 +16,11 @@ export const publicContent = {
   organizer: 'Club Informatique de l’Université Gaston Berger',
   eventContext: 'Weekend Tech du CIUGB',
   heroDescription:
-    'Le Pitch Battle donne aux équipes l’occasion de présenter leur projet, de partager une solution numérique concrète et de défendre leur idée devant le comité.',
-  eventDate: '19 decembre 2026',
-  registrationDeadline: '6 decembre 2026',
-  venue: 'Incubateur',
-  eligibility: 'Équipe de 1 à 5 membres · projet original',
+    'Inscrivez-vous individuellement : le comité réunira des participants de différentes UFR pour former les équipes.',
+  eventDate: '28 décembre 2026',
+  registrationDeadline: '21 décembre 2026',
+  venue: 'À annoncer',
+  eligibility: 'Inscription individuelle',
   committeeContact: 'À annoncer',
   navigation: [
     { label: 'Le concept', href: '#concept' },
@@ -46,36 +46,36 @@ export const publicContent = {
     {
       number: '1',
       title: 'Déposer une candidature',
-      description: 'Présentez votre équipe et votre projet à travers le formulaire officiel.',
-      note: 'Dépôt jusqu’au 6 decembre 2026',
+      description: 'Renseignez vos coordonnées et votre UFR dans le formulaire.',
+      note: 'Inscription jusqu’au 21 décembre 2026',
     },
     {
       number: '2',
-      title: 'Laisser place à l’examen',
-      description: 'Les organisateurs examinent les dossiers et sélectionnent les équipes.',
-      note: 'Résultats communiqués par le CIUGB',
+      title: 'Former les équipes',
+      description: 'Le comité contacte les participants et forme des équipes issues de différentes UFR.',
+      note: 'Convocation par le CIUGB',
     },
     {
       number: '3',
       title: 'Monter sur scène',
       description: 'Les finalistes retenus présentent leur projet le jour du Pitch Battle.',
-      note: '19 decembre 2026 · Incubateur',
+      note: '28 décembre 2026 · lieu à annoncer',
     },
   ],
   faqs: [
     {
-      question: 'Qui peut présenter un projet ?',
+      question: 'Comment participer ?',
       answer:
-        'Toute équipe de 1 à 5 membres peut déposer un projet original, présenté de bonne foi et respectueux des règles de l’Université.',
+        'Inscrivez-vous individuellement en renseignant vos informations et votre UFR.',
     },
     {
-      question: 'Combien de personnes peuvent former une équipe ?',
+      question: 'Comment les équipes sont-elles formées ?',
       answer:
-        'Une équipe compte de 1 à 5 membres. Un membre est désigné comme responsable de candidature et sert de contact pour le comité.',
+        'Le comité contactera les personnes inscrites et constituera des équipes mixtes entre différentes UFR.',
     },
     {
       question: 'Quand et où aura lieu le Pitch Battle ?',
-      answer: 'Le Pitch Battle aura lieu le 19 decembre 2026 à l’Incubateur. Les candidatures sont attendues au plus tard le 6 decembre 2026.',
+      answer: 'Le Pitch Battle aura lieu le 28 décembre 2026 ; le lieu sera annoncé par le comité. Les inscriptions sont ouvertes jusqu’au 21 décembre 2026.',
     },
     {
       question: 'Où consulter les équipes finalistes ?',
