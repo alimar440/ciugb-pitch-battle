@@ -18,6 +18,9 @@ export class AdminPage {
   protected readonly busy = signal(false); protected readonly message = signal(''); protected readonly email = signal(''); protected readonly password = signal(''); protected readonly passwordVisible = signal(false);
   protected readonly dashboard = signal<Dashboard>({ registrationOpen: false, finalistsPublished: false, counts: { total: 0, submitted: 0, underReview: 0, shortlisted: 0, selected: 0 } });
   protected readonly selectedParticipant = signal<Participant | null>(null); protected readonly teamName = signal(''); protected readonly isSignedIn = computed(() => Boolean(this.session()));
+  protected readonly groupSize = signal(4);
+  protected readonly groupPreview = signal<{ name: string; members: Participant[] }[]>([]);
+  protected readonly groupNotice = signal('');
   constructor() { if (this.client) void this.restoreSession(); }
   protected async signIn(): Promise<void> {
     if (!this.client) return; this.busy.set(true); this.message.set('');
@@ -30,6 +33,49 @@ export class AdminPage {
   protected closeParticipant(): void { this.selectedParticipant.set(null); this.teamName.set(''); }
   protected statusLabel(status: Status): string { return { registered: 'Inscrit', contacted: 'Convoqué', assigned: 'Équipe formée', withdrawn: 'Retiré' }[status]; }
   protected genderLabel(gender: string): string { return { female: 'Femme', male: 'Homme', not_specified: 'Non précisé' }[gender] ?? 'Non précisé'; }
+  protected prepareGroups(): void {
+    this.groupNotice.set(''); this.groupPreview.set([]);
+    if (this.dashboard().registrationOpen) { this.groupNotice.set('Fermez les inscriptions avant de former les groupes.'); return; }
+    const size = Number(this.groupSize());
+    if (!Number.isInteger(size) || size < 2 || size > 20) { this.groupNotice.set('Choisissez une taille entre 2 et 20.'); return; }
+    const candidates = this.participants().filter((p) => (p.status === 'registered' || p.status === 'contacted') && !p.team_name);
+    if (candidates.length < 2) { this.groupNotice.set('Il faut au moins deux participants sans équipe.'); return; }
+    const count = Math.ceil(candidates.length / size);
+    const existing = new Set(this.participants().map((p) => p.team_name?.trim().toLocaleLowerCase('fr')).filter(Boolean));
+    let number = 1;
+    const groups = Array.from({ length: count }, () => { let name: string; do { name = `Équipe ${String(number++).padStart(2, '0')}`; } while (existing.has(name.toLocaleLowerCase('fr'))); existing.add(name.toLocaleLowerCase('fr')); return { name, members: [] as Participant[] }; });
+    const normalize = (value: string) => value.trim().toLocaleLowerCase('fr').replace(/\s+/g, ' ');
+    const frequency = new Map<string, number>();
+    for (const p of candidates) frequency.set(normalize(p.ufr), (frequency.get(normalize(p.ufr)) ?? 0) + 1);
+    candidates.sort((a, b) => (frequency.get(normalize(b.ufr)) ?? 0) - (frequency.get(normalize(a.ufr)) ?? 0) || a.full_name.localeCompare(b.full_name, 'fr'));
+    for (const participant of candidates) {
+      const minSize = Math.min(...groups.map((group) => group.members.length));
+      const choices = groups.filter((group) => group.members.length === minSize);
+      choices.sort((a, b) => {
+        const score = (group: typeof a) => group.members.filter((m) => normalize(m.ufr) === normalize(participant.ufr)).length * 10 + (participant.gender === 'not_specified' ? 0 : group.members.filter((m) => m.gender === participant.gender).length);
+        return score(a) - score(b);
+      });
+      choices[0].members.push(participant);
+    }
+    this.groupPreview.set(groups);
+  }
+  protected async saveGroups(): Promise<void> {
+    if (!this.session() || !this.groupPreview().length) return;
+    this.busy.set(true); this.groupNotice.set('');
+    try {
+      const assignments = this.groupPreview().flatMap((group) => group.members.map((member) => ({ id: member.id, team: group.name })));
+      const response = await fetch(`${this.config.supabaseUrl.replace(/\/$/, '')}/functions/v1/admin`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', apikey: this.config.supabaseAnonKey, Authorization: `Bearer ${this.session()!.access_token}` }, body: JSON.stringify({ action: 'assign-groups', assignments }) });
+      const result = await response.json() as { error?: string; count?: number };
+      if (!response.ok) throw new Error(result.error ?? 'Enregistrement impossible.');
+      this.groupPreview.set([]); await this.load(); this.groupNotice.set(`${result.count ?? assignments.length} participants affectés aux équipes.`);
+    } catch (cause) { this.groupNotice.set(cause instanceof Error ? cause.message : 'Enregistrement impossible.'); } finally { this.busy.set(false); }
+  }
+  protected exportParticipants(): void {
+    const cell = (value: string) => { const safe = /^[\s]*[=+@\-\t\r]/.test(value) ? `'${value}` : value; return `"${safe.replace(/"/g, '""')}"`; };
+    const rows = [['Référence', 'Nom', 'UFR', 'E-mail', 'Téléphone', 'Genre', 'Équipe', 'Statut'], ...this.participants().map((p) => [p.reference, p.full_name, p.ufr, p.email, p.phone, this.genderLabel(p.gender), p.team_name ?? '', this.statusLabel(p.status)])];
+    const blob = new Blob(['\uFEFF' + rows.map((row) => row.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'participants-pitch-battle.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   protected async updateParticipant(status: Status): Promise<void> {
     const participant = this.selectedParticipant(); if (!participant || !this.session()) return;
     if (status === 'assigned' && !this.teamName().trim()) { this.message.set('Saisissez un nom d’équipe avant l’affectation.'); return; }

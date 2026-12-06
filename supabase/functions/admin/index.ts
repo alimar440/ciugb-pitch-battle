@@ -31,7 +31,13 @@ Deno.serve(async (request) => {
     return error ? reply(request, { error: 'Lecture des participants impossible.' }, 400) : reply(request, { data });
   }
   if (request.method === 'PATCH') {
-    const body = await request.json() as { action?: string; registrationOpen?: boolean; finalistsPublished?: boolean; participantId?: string; status?: string; teamName?: string };
+    const body = await request.json() as { action?: string; registrationOpen?: boolean; finalistsPublished?: boolean; participantId?: string; status?: string; teamName?: string; assignments?: unknown };
+    if (body.action === 'assign-groups') {
+      if (!Array.isArray(body.assignments) || body.assignments.length < 1 || body.assignments.length > 10000) return reply(request, { error: 'Répartition invalide.' }, 422);
+      const { data, error } = await service.rpc('assign_participant_groups', { p_assignments: body.assignments });
+      if (error) return reply(request, { error: error.message.includes('REGISTRATION_OPEN') ? 'Fermez les inscriptions avant de former les groupes.' : 'La liste a changé ou la répartition est invalide. Rechargez la page.' }, 409);
+      return reply(request, { count: data });
+    }
     if (body.action === 'event-state') {
       if (typeof body.registrationOpen !== 'boolean') return reply(request, { error: 'État invalide.' }, 422);
       const { error } = await service.from('contest_settings').update({ registration_open: body.registrationOpen, finalists_published: Boolean(body.finalistsPublished), updated_at: new Date().toISOString(), updated_by: auth.user.id }).neq('contest_id', '00000000-0000-0000-0000-000000000000');
