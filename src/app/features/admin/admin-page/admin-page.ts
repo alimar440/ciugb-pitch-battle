@@ -5,7 +5,7 @@ import { createClient, type Session } from '@supabase/supabase-js';
 import { getRuntimeConfig } from '../../../core/runtime-config';
 
 type Status = 'registered' | 'contacted' | 'assigned' | 'withdrawn';
-interface Participant { id: string; reference: string; full_name: string; ufr: string; email: string; phone: string; gender: string; team_name: string | null; status: Status; created_at: string; }
+interface Participant { id: string; reference: string; full_name: string; ufr: string | null; email: string | null; phone: string | null; gender: string; team_name: string | null; status: Status; created_at: string; }
 interface LegacyApplication { id: string; reference: string; team_name: string; project_title: string; summary: string; problem: string; solution: string; status: string; team_members: { full_name: string; ufr: string | null; email: string | null; phone: string | null; is_leader: boolean }[]; }
 interface Dashboard { registrationOpen: boolean; finalistsPublished: boolean; counts: { total: number; submitted: number; underReview: number; shortlisted: number; selected: number }; }
 
@@ -44,7 +44,7 @@ export class AdminPage {
     const existing = new Set(this.participants().map((p) => p.team_name?.trim().toLocaleLowerCase('fr')).filter(Boolean));
     let number = 1;
     const groups = Array.from({ length: count }, () => { let name: string; do { name = `Équipe ${String(number++).padStart(2, '0')}`; } while (existing.has(name.toLocaleLowerCase('fr'))); existing.add(name.toLocaleLowerCase('fr')); return { name, members: [] as Participant[] }; });
-    const normalize = (value: string) => value.trim().toLocaleLowerCase('fr').replace(/\s+/g, ' ');
+    const normalize = (value: string | null) => value?.trim().toLocaleLowerCase('fr').replace(/\s+/g, ' ') ?? '';
     const frequency = new Map<string, number>();
     for (const p of candidates) frequency.set(normalize(p.ufr), (frequency.get(normalize(p.ufr)) ?? 0) + 1);
     candidates.sort((a, b) => (frequency.get(normalize(b.ufr)) ?? 0) - (frequency.get(normalize(a.ufr)) ?? 0) || a.full_name.localeCompare(b.full_name, 'fr'));
@@ -52,7 +52,7 @@ export class AdminPage {
       const minSize = Math.min(...groups.map((group) => group.members.length));
       const choices = groups.filter((group) => group.members.length === minSize);
       choices.sort((a, b) => {
-        const score = (group: typeof a) => group.members.filter((m) => normalize(m.ufr) === normalize(participant.ufr)).length * 10 + (participant.gender === 'not_specified' ? 0 : group.members.filter((m) => m.gender === participant.gender).length);
+        const score = (group: typeof a) => (participant.ufr ? group.members.filter((m) => normalize(m.ufr) === normalize(participant.ufr)).length * 10 : 0) + (participant.gender === 'not_specified' ? 0 : group.members.filter((m) => m.gender === participant.gender).length);
         return score(a) - score(b);
       });
       choices[0].members.push(participant);
@@ -72,7 +72,7 @@ export class AdminPage {
   }
   protected exportParticipants(): void {
     const cell = (value: string) => { const safe = /^[\s]*[=+@\-\t\r]/.test(value) ? `'${value}` : value; return `"${safe.replace(/"/g, '""')}"`; };
-    const rows = [['Référence', 'Nom', 'UFR', 'E-mail', 'Téléphone', 'Genre', 'Équipe', 'Statut'], ...this.participants().map((p) => [p.reference, p.full_name, p.ufr, p.email, p.phone, this.genderLabel(p.gender), p.team_name ?? '', this.statusLabel(p.status)])];
+    const rows = [['Référence', 'Nom', 'UFR', 'E-mail', 'Téléphone', 'Genre', 'Équipe', 'Statut'], ...this.participants().map((p) => [p.reference, p.full_name, p.ufr ?? '', p.email ?? '', p.phone ?? '', this.genderLabel(p.gender), p.team_name ?? '', this.statusLabel(p.status)])];
     const blob = new Blob(['\uFEFF' + rows.map((row) => row.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'participants-pitch-battle.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
