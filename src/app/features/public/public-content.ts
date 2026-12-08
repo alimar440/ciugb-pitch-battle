@@ -17,8 +17,8 @@ export const publicContent = {
   eventContext: 'Weekend Tech du CIUGB',
   heroDescription:
     'Inscrivez-vous individuellement : le comité réunira des participants de différentes UFR pour former les équipes.',
-  eventDate: '28 décembre 2026',
-  registrationDeadline: '21 décembre 2026',
+  eventDate: '20 décembre 2026',
+  registrationDeadline: '10 décembre 2026',
   venue: 'À annoncer',
   eligibility: 'Inscription individuelle',
   committeeContact: 'À annoncer',
@@ -47,7 +47,7 @@ export const publicContent = {
       number: '1',
       title: 'Déposer une candidature',
       description: 'Renseignez vos coordonnées et votre UFR dans le formulaire.',
-      note: 'Inscription jusqu’au 21 décembre 2026',
+      note: 'Inscription jusqu’au 10 décembre 2026',
     },
     {
       number: '2',
@@ -59,7 +59,7 @@ export const publicContent = {
       number: '3',
       title: 'Monter sur scène',
       description: 'Les finalistes retenus présentent leur projet le jour du Pitch Battle.',
-      note: '28 décembre 2026 · lieu à annoncer',
+      note: '20 décembre 2026 · lieu à annoncer',
     },
   ],
   faqs: [
@@ -75,7 +75,7 @@ export const publicContent = {
     },
     {
       question: 'Quand et où aura lieu le Pitch Battle ?',
-      answer: 'Le Pitch Battle aura lieu le 28 décembre 2026 ; le lieu sera annoncé par le comité. Les inscriptions sont ouvertes jusqu’au 21 décembre 2026.',
+      answer: 'Le Pitch Battle aura lieu le 20 décembre 2026 ; le lieu sera annoncé par le comité. Les inscriptions sont ouvertes jusqu’au 10 décembre 2026 inclus.',
     },
     {
       question: 'Où consulter les équipes finalistes ?',
